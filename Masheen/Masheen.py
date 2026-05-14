@@ -1,6 +1,6 @@
 class Masheen():
     validCommands = '+-><[].,#'
-    
+
     def __init__(self, prog, dataIn=[0], dataN=10, debuggering=False):
         self.maxValue = 256
         self.dataIn = dataIn
@@ -26,6 +26,70 @@ class Masheen():
         self.debugs = []
         if self.debuggering:
             print(self.dataCode)
+
+    def step(self):
+        """Execute one BF instruction. Returns True if more instructions remain, False if done."""
+        if len(self.dataCode) == 0:
+            self.out_code = 'no code'
+            return False
+        if self.pointCode >= len(self.dataCode):
+            self.out_of_code = True
+            self.out_code = 'out of code'
+            return False
+
+        cmd = self.dataCode[self.pointCode]
+        if cmd == '+':
+            self.dataProg[self.pointData] += 1
+        elif cmd == '-':
+            self.dataProg[self.pointData] -= 1
+        elif cmd == '>':
+            self.pointData += 1
+        elif cmd == '<':
+            self.pointData -= 1
+        elif cmd == '[':
+            deep = 0
+            rbrace = None
+            for di, d in enumerate(self.dataCode[self.pointCode+1:]):
+                if d == ']' and deep == 0:
+                    rbrace = di + self.pointCode + 1
+                    break
+                elif d == ']' and deep > 0:
+                    deep -= 1
+                if d == '[':
+                    deep += 1
+            if rbrace is None:
+                raise ValueError("Can't find proper matching ']'.")
+            if self.dataProg[self.pointData] == 0:
+                self.pointCode = rbrace
+            else:
+                self.pointJumps.append(self.pointCode)
+                self.point_r_braces.append(rbrace)
+        elif cmd == ']':
+            if len(self.pointJumps) == 0:
+                if self.strict_r_brace:
+                    raise ValueError("Can't find proper matching '['.")
+                else:
+                    self.pointJumps.append(0)
+            if self.dataProg[self.pointData] != 0:
+                self.pointCode = self.pointJumps[-1]
+            else:
+                del self.pointJumps[-1]
+                del self.point_r_braces[-1]
+        elif cmd == '.':
+            self.outs.append(self.dataProg[self.pointData])
+        elif cmd == ',':
+            self.dataProg[self.pointData] = self.dataIn[self.pointIn]
+            self.pointIn += 1
+            self.pointIn = self.pointIn % len(self.dataIn)
+        elif cmd == '#':
+            self.debugs.append(self.pointCode)
+
+        self.pointCode += 1
+        self.pointData = self.pointData % self.dataN
+        self.dataProg = [d % self.maxValue for d in self.dataProg]
+        self.iteration += 1
+
+        return self.pointCode < len(self.dataCode)
     def run(self, steps=None):
         if len(self.dataCode)==0:
             return

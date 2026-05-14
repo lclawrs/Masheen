@@ -1,5 +1,8 @@
-from . import Masheen
-Mash = Masheen.Mash
-Masheen = Masheen.Masheen
+from . import Masheen as _module
+from .debugger import MasheenDebugger, debug as debug_run
+from .stdlib import PROGRAMS as stdlib
 
-__all__ = ['Masheen', 'Mash']
+Mash = _module.Mash
+Masheen = _module.Masheen
+
+__all__ = ['Masheen', 'Mash', 'MasheenDebugger', 'debug_run', 'stdlib']
