@@ -5,36 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Masheen — BF Playground</title>
 <style>
-/* ── reset ─────────────────────────────────────────────────── */
+/* ── reset ───────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { font-size: 14px; }
 
-/* ── palette ────────────────────────────────────────────────── */
+/* ── palette ─────────────────────────────────────────────── */
 :root {
-  --bg:        #0a0a0e;
-  --bg2:       #12121a;
-  --bg3:       #1a1a26;
-  --border:    #2a2a3e;
-  --text:      #c8c8d8;
-  --dim:       #3a3a52;
-  --amber:     #e8a800;
-  --amber-dim: #7a5800;
-  --green:     #33ff66;
-  --green-dim: #1a6633;
-  --red:       #ff4455;
-  --cyan:      #00d4ff;
-  --cyan2:     #66e0ff;
-  --yellow:    #ffd060;
-  --magenta:   #d066ff;
-  --orange:    #ff8c42;
-  --glow-g:    0 0 8px #33ff66aa;
-  --glow-a:    0 0 8px #e8a800aa;
-  --glow-c:    0 0 8px #00d4ffaa;
-  --radius:    6px;
-  --mono:      'Consolas','Courier New',monospace;
+  --bg:     #09090f;
+  --bg2:    #11111c;
+  --bg3:    #18182a;
+  --border: #252540;
+  --text:   #c0c0d8;
+  --dim:    #8585b5;
+
+  --amber:  #e8a800;
+  --gold:   #ffd060;
+  --green:  #33ff66;
+  --red:    #ff4455;
+  --cyan:   #00d4ff;
+  --cyan2:  #66e0ff;
+  --yellow: #ffd060;
+  --magenta:#d066ff;
+  --orange: #ff8c42;
+  --teal:   #00c8a0;
+
+  --glow-g: 0 0 8px #33ff6688;
+  --glow-a: 0 0 8px #e8a80088;
+  --glow-c: 0 0 8px #00d4ff88;
+  --r: 6px;
+  --mono: 'Consolas','Courier New',monospace;
 }
 
-/* ── base ───────────────────────────────────────────────────── */
+/* ── body ────────────────────────────────────────────────── */
 body {
   background: var(--bg);
   color: var(--text);
@@ -42,177 +44,247 @@ body {
   line-height: 1.5;
   min-height: 100vh;
   padding-bottom: 2rem;
+  overflow-x: hidden;
 }
 
-/* ── header ─────────────────────────────────────────────────── */
-header {
+/* subtle scanlines */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 3px,
+    rgba(0,0,0,0.035) 3px, rgba(0,0,0,0.035) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ── LCARS HEADER ────────────────────────────────────────── */
+.lcars-header {
+  display: flex;
+  align-items: stretch;
+  height: 56px;
   background: var(--bg2);
   border-bottom: 1px solid var(--border);
-  padding: .7rem 1rem;
+  position: sticky; top: 0; z-index: 200;
+}
+.lcars-cap-l {
+  width: 56px;
+  background: var(--amber);
+  border-radius: 0 0 28px 0;
+  flex-shrink: 0;
+}
+.lcars-center {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: .7rem;
+  padding: 0 14px;
+  gap: 10px;
 }
-.logo {
-  font-size: 1.3rem;
+.lcars-title {
+  font-size: 1.1rem;
   font-weight: bold;
-  color: var(--amber);
+  letter-spacing: .2em;
+  color: #fff;
+  text-transform: uppercase;
   text-shadow: var(--glow-a);
-  letter-spacing: .04em;
 }
-.logo span { color: var(--green); text-shadow: var(--glow-g); }
-.tagline { color: var(--dim); font-size: .8rem; }
+.lcars-sub {
+  font-size: .62rem;
+  letter-spacing: .14em;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.lcars-badge {
+  margin-left: auto;
+  font-size: .58rem;
+  letter-spacing: .13em;
+  color: var(--amber);
+  border: 1px solid var(--amber);
+  padding: 3px 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.lcars-cap-r {
+  width: 14px;
+  background: var(--amber);
+  border-radius: 28px 0 0 0;
+  flex-shrink: 0;
+}
 
-/* ── sections ───────────────────────────────────────────────── */
+/* ── sections ────────────────────────────────────────────── */
 .section {
-  margin: .6rem .6rem 0;
+  margin: .7rem .6rem 0;
   background: var(--bg2);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--r);
   overflow: hidden;
 }
 .section-label {
   background: var(--bg3);
   border-bottom: 1px solid var(--border);
-  padding: .3rem .7rem;
-  font-size: .72rem;
+  padding: .32rem .75rem;
+  font-size: .68rem;
   text-transform: uppercase;
-  letter-spacing: .12em;
-  color: var(--amber-dim);
+  letter-spacing: .14em;
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.section-label .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
-/* ── program browser ────────────────────────────────────────── */
-.programs-scroll {
+/* ── program browser ─────────────────────────────────────── */
+.programs-grid {
   display: flex;
+  flex-wrap: wrap;
   gap: .5rem;
-  padding: .5rem .6rem;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  padding: .6rem .6rem;
 }
 .prog-btn {
-  flex-shrink: 0;
+  flex: 1;
+  min-width: 130px;
   background: var(--bg3);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--r);
   color: var(--text);
   font-family: var(--mono);
   font-size: .8rem;
-  padding: .4rem .8rem;
+  padding: .5rem .75rem;
   cursor: pointer;
-  transition: border-color .15s, color .15s, box-shadow .15s;
-  white-space: nowrap;
+  transition: border-color .14s, box-shadow .14s, background .14s;
+  text-align: left;
 }
 .prog-btn:hover, .prog-btn.active {
   border-color: var(--amber);
-  color: var(--amber);
-  box-shadow: 0 0 6px var(--amber-dim);
+  box-shadow: 0 0 6px rgba(232,168,0,.2);
+  background: #1a1400;
 }
-.prog-btn .prog-name { display: block; font-weight: bold; }
-.prog-btn .prog-desc { display: block; color: var(--dim); font-size: .72rem; margin-top: .1rem; }
-.prog-btn.active .prog-desc { color: var(--amber-dim); }
+.prog-btn .pname { display: block; font-weight: bold; color: var(--gold); }
+.prog-btn .pdesc { display: block; color: var(--dim); font-size: .7rem; margin-top: .15rem; }
+.prog-btn.active .pdesc { color: #c09000; }
 
-/* ── editor ─────────────────────────────────────────────────── */
+/* ── editor (overlay technique) ──────────────────────────── */
 .editor-wrap {
   position: relative;
   width: 100%;
+  background: #0b0b14;
 }
-#code-highlight, #code-input {
+/* highlight layer: sits ON TOP so colored text is visible */
+#code-hl, #code-ta {
   font-family: var(--mono);
-  font-size: .85rem;
-  line-height: 1.6;
-  padding: .6rem .7rem;
+  font-size: .84rem;
+  line-height: 1.65;
+  padding: .6rem .75rem;
   width: 100%;
   min-height: 7rem;
-  max-height: 16rem;
+  max-height: 18rem;
   overflow-y: auto;
   white-space: pre-wrap;
   word-break: break-all;
   tab-size: 2;
   border: none;
   outline: none;
+}
+#code-hl {
+  /* on top; pointer-events:none so clicks reach the textarea */
+  position: absolute; top: 0; left: 0;
   background: transparent;
-}
-#code-highlight {
-  position: absolute;
-  top: 0; left: 0;
-  pointer-events: none;
-  color: transparent;
-  z-index: 1;
-}
-#code-input {
-  position: relative;
   z-index: 2;
+  pointer-events: none;
+  /* base text transparent — only span colors show */
   color: transparent;
-  caret-color: var(--amber);
-  resize: vertical;
-  background: #0d0d16;
-  border-radius: 0;
+  user-select: none;
 }
-#code-input:focus { outline: none; }
-.editor-wrap:focus-within { outline: 1px solid var(--amber-dim); }
+#code-ta {
+  /* underneath; provides the dark bg and receives input */
+  position: relative;
+  z-index: 1;
+  color: transparent;          /* hide raw text — highlight shows above */
+  caret-color: var(--amber);
+  background: #0b0b14;
+  resize: vertical;
+}
+#code-ta:focus { outline: none; }
+.editor-wrap:focus-within { outline: 1px solid rgba(232,168,0,.3); }
 
 /* instruction colors */
-.bf-plus  { color: var(--green); }
-.bf-minus { color: var(--red); }
-.bf-right { color: var(--cyan); }
-.bf-left  { color: var(--cyan2); }
-.bf-open  { color: var(--yellow); }
-.bf-close { color: var(--yellow); }
+.bf-plus  { color: var(--green);   }
+.bf-minus { color: var(--red);     }
+.bf-right { color: var(--cyan);    }
+.bf-left  { color: var(--cyan2);   }
+.bf-open  { color: var(--yellow);  }
+.bf-close { color: var(--yellow);  }
 .bf-out   { color: var(--magenta); }
-.bf-in    { color: var(--orange); }
-.bf-dbg   { color: #6a9955; }
-.bf-cmt   { color: var(--dim); }
-.bf-cur   {
+.bf-in    { color: var(--orange);  }
+.bf-dbg   { color: var(--teal);    }
+.bf-cmt   { color: var(--dim);     }
+
+/* current instruction */
+.bf-cur {
   background: var(--amber);
-  color: var(--bg) !important;
+  color: #000 !important;
   border-radius: 2px;
   box-shadow: 0 0 10px var(--amber);
-  animation: blink .7s steps(1) infinite;
+  animation: blink .65s steps(1) infinite;
 }
-@keyframes blink { 50% { opacity: .4; } }
+@keyframes blink { 50% { opacity: .3; } }
 
-/* ── controls ───────────────────────────────────────────────── */
+/* instruction legend */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .65rem;
+  padding: .4rem .75rem;
+  font-size: .75rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg3);
+}
+.leg { color: var(--dim); }
+.leg b { font-weight: normal; }
+
+/* ── controls ────────────────────────────────────────────── */
 .controls-row {
   display: flex;
   align-items: center;
   gap: .5rem;
-  padding: .5rem .6rem;
+  padding: .55rem .65rem;
   flex-wrap: wrap;
 }
 .btn {
   font-family: var(--mono);
-  font-size: .85rem;
+  font-size: .83rem;
   font-weight: bold;
-  padding: .45rem .9rem;
-  border-radius: var(--radius);
+  padding: .5rem 1rem;
+  min-width: 86px;
+  border-radius: var(--r);
   border: 1px solid;
   cursor: pointer;
-  transition: box-shadow .12s, opacity .12s;
+  transition: box-shadow .12s, filter .1s;
   letter-spacing: .03em;
+  white-space: nowrap;
 }
-.btn:disabled { opacity: .35; cursor: not-allowed; }
+.btn:disabled { opacity: .32; cursor: not-allowed; }
+.btn:active:not(:disabled) { filter: brightness(.88); }
+
 .btn-run {
-  background: #0a2a0a;
-  border-color: var(--green);
-  color: var(--green);
+  background: #0a220a; border-color: var(--green); color: var(--green);
 }
 .btn-run:not(:disabled):hover { box-shadow: var(--glow-g); }
 .btn-run.running {
-  background: #2a0a0a;
-  border-color: var(--red);
-  color: var(--red);
+  background: #220a0a; border-color: var(--red); color: var(--red);
 }
 .btn-step {
-  background: var(--bg3);
-  border-color: var(--cyan);
-  color: var(--cyan);
+  background: var(--bg3); border-color: var(--cyan); color: var(--cyan);
 }
 .btn-step:not(:disabled):hover { box-shadow: var(--glow-c); }
 .btn-reset {
-  background: var(--bg3);
-  border-color: var(--dim);
-  color: var(--text);
+  background: var(--bg3); border-color: var(--dim); color: var(--text);
 }
 .btn-reset:not(:disabled):hover { border-color: var(--text); }
 
@@ -221,25 +293,24 @@ header {
   align-items: center;
   gap: .4rem;
   margin-left: auto;
-  font-size: .78rem;
+  font-size: .76rem;
   color: var(--dim);
 }
 input[type=range] {
   accent-color: var(--amber);
-  width: 90px;
+  width: 88px;
   cursor: pointer;
 }
 
-/* ── status bar ─────────────────────────────────────────────── */
+/* ── status bar ──────────────────────────────────────────── */
 .status-bar {
   display: flex;
   flex-wrap: wrap;
   gap: .3rem .9rem;
-  padding: .35rem .7rem;
-  font-size: .78rem;
+  padding: .38rem .75rem;
+  font-size: .76rem;
   background: var(--bg3);
   border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
 }
 .stat { color: var(--dim); }
 .stat span { color: var(--text); }
@@ -248,13 +319,14 @@ input[type=range] {
 .state-running { color: var(--green); text-shadow: var(--glow-g); }
 .state-paused  { color: var(--amber); text-shadow: var(--glow-a); }
 .state-done    { color: var(--cyan);  text-shadow: var(--glow-c); }
+.state-bp      { color: var(--teal); }
 .state-error   { color: var(--red); }
 
-/* ── tape ───────────────────────────────────────────────────── */
+/* ── tape ────────────────────────────────────────────────── */
 .tape-scroll {
   display: flex;
   gap: 3px;
-  padding: .55rem .6rem;
+  padding: .55rem .65rem;
   overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
@@ -269,45 +341,45 @@ input[type=range] {
   width: 40px;
   border: 1px solid var(--border);
   border-radius: 4px;
-  padding: .25rem .15rem;
+  padding: .28rem .1rem;
   background: var(--bg3);
-  transition: border-color .1s, box-shadow .1s;
+  transition: border-color .08s, box-shadow .08s;
 }
 .tape-cell.active {
   border-color: var(--amber);
-  box-shadow: 0 0 8px var(--amber-dim);
-  background: #1a1500;
+  box-shadow: 0 0 8px rgba(232,168,0,.35);
+  background: #1a1400;
 }
-.tape-cell.nonzero { border-color: var(--green-dim); }
-.tape-cell .c-idx  { font-size: .6rem; color: var(--dim); }
+.tape-cell.nonzero { border-color: rgba(51,255,102,.3); }
+.tape-cell .c-idx  { font-size: .58rem; color: var(--dim); }
 .tape-cell .c-val  { font-size: .9rem; font-weight: bold; color: var(--text); }
-.tape-cell.active .c-val { color: var(--amber); text-shadow: var(--glow-a); }
+.tape-cell.active .c-val    { color: var(--amber); text-shadow: var(--glow-a); }
 .tape-cell.nonzero:not(.active) .c-val { color: var(--green); }
 .tape-cell .c-chr  { font-size: .65rem; color: var(--dim); height: .9rem; }
-.tape-cell.active .c-chr  { color: var(--amber-dim); }
-.tape-cell.nonzero:not(.active) .c-chr { color: var(--green-dim); }
+.tape-cell.active .c-chr              { color: rgba(232,168,0,.85); }
+.tape-cell.nonzero:not(.active) .c-chr { color: rgba(51,255,102,.75); }
 
-/* ── input / output ─────────────────────────────────────────── */
+/* ── input / output grid ─────────────────────────────────── */
 .io-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0;
 }
-@media (max-width: 500px) {
-  .io-grid { grid-template-columns: 1fr; }
-}
-.io-pane { padding: .5rem .7rem; }
+@media (max-width: 520px) { .io-grid { grid-template-columns: 1fr; } }
+
+.io-pane { padding: .55rem .7rem; }
 .io-pane + .io-pane { border-left: 1px solid var(--border); }
-@media (max-width: 500px) {
+@media (max-width: 520px) {
   .io-pane + .io-pane { border-left: none; border-top: 1px solid var(--border); }
 }
 .io-label {
-  font-size: .7rem;
+  font-size: .68rem;
   text-transform: uppercase;
   letter-spacing: .1em;
   color: var(--dim);
-  margin-bottom: .3rem;
+  margin-bottom: .32rem;
 }
+
 #bf-input {
   width: 100%;
   background: var(--bg3);
@@ -315,79 +387,90 @@ input[type=range] {
   border-radius: 4px;
   color: var(--text);
   font-family: var(--mono);
-  font-size: .85rem;
-  padding: .35rem .5rem;
+  font-size: .84rem;
+  padding: .38rem .55rem;
   outline: none;
 }
-#bf-input:focus { border-color: var(--amber-dim); }
+#bf-input:focus { border-color: rgba(232,168,0,.4); }
 
 #output {
   background: var(--bg3);
   border: 1px solid var(--border);
   border-radius: 4px;
-  padding: .35rem .5rem;
-  min-height: 2.5rem;
-  max-height: 8rem;
+  padding: .38rem .55rem;
+  min-height: 2.6rem;
+  max-height: 9rem;
   overflow-y: auto;
-  font-size: .85rem;
+  font-size: .84rem;
   color: var(--green);
-  text-shadow: 0 0 4px #33ff6644;
+  text-shadow: 0 0 4px rgba(51,255,102,.25);
   white-space: pre-wrap;
   word-break: break-all;
 }
+#output.empty { color: var(--dim); font-style: italic; }
 #output.has-error { color: var(--red); }
 
-/* ── legend ─────────────────────────────────────────────────── */
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .3rem .7rem;
-  padding: .45rem .7rem;
-  font-size: .75rem;
-}
-.leg { color: var(--dim); }
-.leg b { font-weight: normal; }
-
-/* ── footer ─────────────────────────────────────────────────── */
+/* ── footer ──────────────────────────────────────────────── */
 footer {
   text-align: center;
   color: var(--dim);
-  font-size: .72rem;
-  margin-top: 1rem;
+  font-size: .7rem;
+  margin-top: 1.2rem;
   padding: 0 1rem;
 }
-footer a { color: var(--amber-dim); text-decoration: none; }
+footer a { color: rgba(232,168,0,.85); text-decoration: none; }
 footer a:hover { color: var(--amber); }
+
+/* ── scrollbar ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #444466; }
 </style>
 </head>
 <body>
 
-<header>
-  <div>
-    <div class="logo">Masheen <span>BF</span></div>
-    <div class="tagline">Brainfuck playground</div>
+<!-- LCARS Header -->
+<div class="lcars-header">
+  <div class="lcars-cap-l"></div>
+  <div class="lcars-center">
+    <div>
+      <div class="lcars-title">Masheen BF</div>
+      <div class="lcars-sub">Brainfuck playground</div>
+    </div>
+    <div class="lcars-badge">LCARS&#8209;BF&nbsp;v1.0</div>
   </div>
-</header>
+  <div class="lcars-cap-r"></div>
+</div>
 
 <!-- Program Browser -->
 <div class="section">
-  <div class="section-label">stdlib programs</div>
-  <div class="programs-scroll" id="prog-list"></div>
+  <div class="section-label">
+    <span class="dot" style="background:var(--amber)"></span>
+    stdlib programs
+  </div>
+  <div class="programs-grid" id="prog-list"></div>
 </div>
 
 <!-- Editor -->
 <div class="section">
-  <div class="section-label">code editor &nbsp;<span style="color:var(--dim);font-size:.7rem">( comments are fine — non-BF chars ignored )</span></div>
+  <div class="section-label">
+    <span class="dot" style="background:var(--cyan)"></span>
+    code editor
+    <span style="font-size:.65rem;color:var(--dim);margin-left:.25rem">
+      — non-BF chars are comments (ignored by interpreter)
+    </span>
+  </div>
   <div class="editor-wrap">
-    <div id="code-highlight" aria-hidden="true"></div>
-    <textarea id="code-input" spellcheck="false" autocorrect="off" autocapitalize="off"
-      placeholder="Enter BF code here...  ( + - > < [ ] . , # )"></textarea>
+    <div id="code-hl" aria-hidden="true"></div>
+    <textarea id="code-ta" spellcheck="false" autocorrect="off" autocapitalize="off"
+      placeholder="Enter BF code here… ( + - > < [ ] . , # )"></textarea>
   </div>
   <div class="legend">
     <span class="leg"><b class="bf-plus">+</b> inc</span>
     <span class="leg"><b class="bf-minus">-</b> dec</span>
-    <span class="leg"><b class="bf-right">&gt;</b> right</span>
-    <span class="leg"><b class="bf-left">&lt;</b> left</span>
+    <span class="leg"><b class="bf-right">&gt;</b> ptr right</span>
+    <span class="leg"><b class="bf-left">&lt;</b> ptr left</span>
     <span class="leg"><b class="bf-open">[</b><b class="bf-close">]</b> loop</span>
     <span class="leg"><b class="bf-out">.</b> output</span>
     <span class="leg"><b class="bf-in">,</b> input</span>
@@ -397,10 +480,14 @@ footer a:hover { color: var(--amber); }
 
 <!-- Controls -->
 <div class="section">
+  <div class="section-label">
+    <span class="dot" style="background:var(--green)"></span>
+    execution controls
+  </div>
   <div class="controls-row">
-    <button class="btn btn-run" id="btn-run">▶ Run</button>
-    <button class="btn btn-step" id="btn-step">→ Step</button>
-    <button class="btn btn-reset" id="btn-reset">↺ Reset</button>
+    <button class="btn btn-run" id="btn-run">&#9654; Run</button>
+    <button class="btn btn-step" id="btn-step">&#8594; Step</button>
+    <button class="btn btn-reset" id="btn-reset">&#8635; Reset</button>
     <label class="speed-wrap">
       <span>Slow</span>
       <input type="range" id="speed" min="1" max="7" value="4">
@@ -418,30 +505,39 @@ footer a:hover { color: var(--amber); }
 
 <!-- Tape -->
 <div class="section">
-  <div class="section-label">tape</div>
+  <div class="section-label">
+    <span class="dot" style="background:var(--yellow)"></span>
+    memory tape
+  </div>
   <div class="tape-scroll" id="tape-view"></div>
 </div>
 
 <!-- Input / Output -->
 <div class="section">
+  <div class="section-label">
+    <span class="dot" style="background:var(--magenta)"></span>
+    i/o
+  </div>
   <div class="io-grid">
     <div class="io-pane">
-      <div class="io-label">input (fed to <span class="bf-in">,</span>)</div>
+      <div class="io-label">input (fed to <span class="bf-in">,</span> — use \0 for null)</div>
       <input type="text" id="bf-input" placeholder="text → bytes" autocomplete="off">
     </div>
     <div class="io-pane">
       <div class="io-label">output</div>
-      <pre id="output"></pre>
+      <pre id="output" class="empty">(no output yet)</pre>
     </div>
   </div>
 </div>
 
 <footer>
-  <a href="https://github.com/micha2718l/Masheen" target="_blank">micha2718l/Masheen</a>
+  <a href="https://github.com/micha2718l/Masheen" target="_blank" rel="noopener">micha2718l/Masheen</a>
   &nbsp;·&nbsp; powered by Masheen
 </footer>
 
 <script>
+'use strict';
+
 // ═══════════════════════════════════════════════════════════════
 //  BF Interpreter
 // ═══════════════════════════════════════════════════════════════
@@ -449,31 +545,34 @@ const VALID_BF = new Set('+-><[].,#');
 
 class BF {
   constructor(src, inputStr, tapeSize) {
-    this.src = src;
+    this.src      = src;
     this.tapeSize = tapeSize || 30;
-    this.code = [];
-    this.srcMap = [];   // srcMap[i] = index in src of code[i]
+
+    // build code array + srcMap (code index → original src index)
+    this.code   = [];
+    this.srcMap = [];
     for (let i = 0; i < src.length; i++) {
       if (VALID_BF.has(src[i])) {
         this.srcMap.push(i);
         this.code.push(src[i]);
       }
     }
+
     this._rawInput = inputStr || '';
     this.reset();
   }
 
   reset() {
-    this.tape = new Array(this.tapeSize).fill(0);
-    this.dp = 0;
-    this.cp = 0;
-    this.jumps = [];
-    this.output = [];
+    this.tape     = new Array(this.tapeSize).fill(0);
+    this.dp       = 0;
+    this.cp       = 0;
+    this.jumps    = [];
+    this.output   = [];
     this.inputPtr = 0;
-    this.input = [...this._rawInput].map(c => c.charCodeAt(0));
-    this.done = false;
-    this.error = null;
-    this.steps = 0;
+    this.input    = [...this._rawInput].map(c => c.charCodeAt(0));
+    this.done     = false;
+    this.error    = null;
+    this.steps    = 0;
   }
 
   step() {
@@ -511,7 +610,7 @@ class BF {
         this.tape[this.dp] = this.inputPtr < this.input.length
           ? this.input[this.inputPtr++] & 0xff : 0;
         break;
-      case '#': break; // breakpoint — pause on next tick handled in UI
+      case '#': break; // breakpoint — UI pauses on this
     }
 
     this.cp++;
@@ -520,9 +619,15 @@ class BF {
     return !this.done;
   }
 
-  // Returns true if the NEXT instruction (before stepping) is a #
+  // True when the NEXT instruction to execute is a breakpoint (#)
   atBreakpoint() {
     return !this.done && this.cp < this.code.length && this.code[this.cp] === '#';
+  }
+
+  // Index in src of the current instruction (for highlighting)
+  currentSrcPos() {
+    if (this.done || this.cp >= this.code.length) return -1;
+    return this.srcMap[this.cp] ?? -1;
   }
 
   getOutput() {
@@ -533,55 +638,36 @@ class BF {
       return `[0x${b.toString(16).padStart(2,'0')}]`;
     }).join('');
   }
-
-  currentSrcPos() {
-    return this.done ? -1 : (this.srcMap[this.cp] ?? -1);
-  }
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  Stdlib programs
+//  Stdlib programs  (mirrors Masheen/stdlib.py)
 // ═══════════════════════════════════════════════════════════════
 const STDLIB = [
   {
-    name: 'hello',
-    desc: 'Hello, World!',
+    name: 'hello',    desc: 'Print "Hello, World!"',
     code: '++++++++[>++++[>++>+++>+++>+<<<<-]>+>+>->>+[<]<-]>>.>---.+++++++..+++.>>.<-.<.+++.------.--------.>>+.>++.',
-    input: '',
-    tape: 30,
-    maxSteps: 5000,
+    input: '', tape: 30, maxSteps: 5000,
   },
   {
-    name: 'echo',
-    desc: 'Echo input until \\0',
+    name: 'echo',     desc: 'Echo input until \\0',
     code: ',[.,]',
-    input: 'Masheen!\x00',
-    tape: 10,
-    maxSteps: 1000,
+    input: 'Masheen!\x00', tape: 10, maxSteps: 1000,
   },
   {
-    name: 'count',
-    desc: 'Print ten asterisks',
+    name: 'count',    desc: 'Print ten asterisks (*)',
     code: '++++++[>+++++++<-]>>++++++++++[<.>-]',
-    input: '',
-    tape: 10,
-    maxSteps: 500,
+    input: '', tape: 10, maxSteps: 500,
   },
   {
-    name: 'alphabet',
-    desc: 'Print A–Z',
-    code: '+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++>++++++++++++++++++++++++++[<.+>-]',
-    input: '',
-    tape: 10,
-    maxSteps: 500,
+    name: 'alphabet', desc: 'Print alphabet A–Z',
+    code: '+'.repeat(65) + '>' + '+'.repeat(26) + '[<.+>-]',
+    input: '', tape: 10, maxSteps: 500,
   },
   {
-    name: 'fibonacci',
-    desc: 'Fibonacci bytes (1,1,2,3…21)',
+    name: 'fibonacci', desc: 'Fibonacci bytes: 1,1,2,3,5,8,13,21',
     code: '++++++++>+>+<<[>.[->>+>+<<<]>>>[-]<<<>[-<+>>+<]>[-<+>]<<<-]',
-    input: '',
-    tape: 10,
-    maxSteps: 5000,
+    input: '', tape: 10, maxSteps: 5000,
   },
 ];
 
@@ -589,11 +675,11 @@ const STDLIB = [
 //  Syntax highlighter
 // ═══════════════════════════════════════════════════════════════
 const INSTR_CLASS = {
-  '+': 'bf-plus', '-': 'bf-minus',
-  '>': 'bf-right', '<': 'bf-left',
-  '[': 'bf-open',  ']': 'bf-close',
-  '.': 'bf-out',   ',': 'bf-in',
-  '#': 'bf-dbg',
+  '+':'bf-plus',  '-':'bf-minus',
+  '>':'bf-right', '<':'bf-left',
+  '[':'bf-open',  ']':'bf-close',
+  '.':'bf-out',   ',':'bf-in',
+  '#':'bf-dbg',
 };
 
 function escHtml(c) {
@@ -607,8 +693,8 @@ function buildHighlight(src, curSrcPos) {
   let html = '';
   for (let i = 0; i < src.length; i++) {
     const c = src[i];
-    const e = escHtml(c);
     if (c === '\n') { html += '\n'; continue; }
+    const e = escHtml(c);
     if (i === curSrcPos) {
       html += `<mark class="bf-cur">${e}</mark>`;
     } else if (INSTR_CLASS[c]) {
@@ -623,23 +709,24 @@ function buildHighlight(src, curSrcPos) {
 // ═══════════════════════════════════════════════════════════════
 //  UI state
 // ═══════════════════════════════════════════════════════════════
-let bf = null;
-let activeProgIdx = -1;
-let uiState = 'idle'; // idle | running | paused | done
-let rafHandle = null;
-let timeoutHandle = null;
+let bf           = null;
+let activeIdx    = -1;
+let uiState      = 'idle';   // idle | running | paused | done
+let rafHandle    = null;
+let timerHandle  = null;
 
+// speed index 1-7 → { steps per tick, ms delay between ticks }
 const SPEED_TABLE = [
-  { steps: 1,    delay: 500 },  // 1 — very slow
-  { steps: 1,    delay: 100 },  // 2
-  { steps: 1,    delay: 16  },  // 3 — ~1/frame
-  { steps: 10,   delay: 16  },  // 4
-  { steps: 100,  delay: 16  },  // 5
-  { steps: 1000, delay: 16  },  // 6
-  { steps: 0,    delay: 0   },  // 7 — instant (run all)
+  { steps:    1, delay: 600 },   // 1 — ultra slow (one step, long pause)
+  { steps:    1, delay: 100 },   // 2
+  { steps:    1, delay: 16  },   // 3 — one step per frame
+  { steps:   10, delay: 16  },   // 4 — default
+  { steps:  200, delay: 16  },   // 5
+  { steps: 2000, delay: 16  },   // 6
+  { steps:    0, delay:  0  },   // 7 — instant (run to completion)
 ];
 
-function speedConfig() {
+function speedCfg() {
   const v = parseInt(document.getElementById('speed').value, 10);
   return SPEED_TABLE[v - 1] || SPEED_TABLE[3];
 }
@@ -647,29 +734,30 @@ function speedConfig() {
 // ═══════════════════════════════════════════════════════════════
 //  DOM refs
 // ═══════════════════════════════════════════════════════════════
-const elCode     = document.getElementById('code-input');
-const elHL       = document.getElementById('code-highlight');
-const elTape     = document.getElementById('tape-view');
-const elOutput   = document.getElementById('output');
-const elInput    = document.getElementById('bf-input');
-const elBtnRun   = document.getElementById('btn-run');
-const elBtnStep  = document.getElementById('btn-step');
-const elBtnReset = document.getElementById('btn-reset');
-const elSStep    = document.getElementById('s-step');
-const elSPc      = document.getElementById('s-pc');
-const elSDp      = document.getElementById('s-dp');
-const elSVal     = document.getElementById('s-val');
-const elSInstr   = document.getElementById('s-instr');
-const elSState   = document.getElementById('s-state');
-const elProgs    = document.getElementById('prog-list');
+const elTa     = document.getElementById('code-ta');
+const elHL     = document.getElementById('code-hl');
+const elTape   = document.getElementById('tape-view');
+const elOut    = document.getElementById('output');
+const elInput  = document.getElementById('bf-input');
+const elRun    = document.getElementById('btn-run');
+const elStep   = document.getElementById('btn-step');
+const elReset  = document.getElementById('btn-reset');
+const elSStep  = document.getElementById('s-step');
+const elSPc    = document.getElementById('s-pc');
+const elSDp    = document.getElementById('s-dp');
+const elSVal   = document.getElementById('s-val');
+const elSInstr = document.getElementById('s-instr');
+const elSState = document.getElementById('s-state');
 
 // ═══════════════════════════════════════════════════════════════
-//  Build program browser
+//  Program browser
 // ═══════════════════════════════════════════════════════════════
+const elProgs = document.getElementById('prog-list');
+
 STDLIB.forEach((p, i) => {
   const btn = document.createElement('button');
   btn.className = 'prog-btn';
-  btn.innerHTML = `<span class="prog-name">${p.name}</span><span class="prog-desc">${p.desc}</span>`;
+  btn.innerHTML = `<span class="pname">${p.name}</span><span class="pdesc">${p.desc}</span>`;
   btn.addEventListener('click', () => loadProgram(i));
   elProgs.appendChild(btn);
 });
@@ -677,84 +765,87 @@ STDLIB.forEach((p, i) => {
 function loadProgram(idx) {
   stopAnimation();
   const p = STDLIB[idx];
-  elCode.value = p.code;
+  elTa.value    = p.code;
+  // Display null as \0 in the input field
   elInput.value = p.input.replace(/\x00/g, '\\0');
-  activeProgIdx = idx;
+  activeIdx = idx;
   document.querySelectorAll('.prog-btn').forEach((b, i) =>
     b.classList.toggle('active', i === idx));
   initBF();
-  updateHighlight();
-  updateUI();
+  syncHL();
+  renderAll();
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  BF lifecycle
+//  Input parsing  (\0, \n, \t escape sequences)
 // ═══════════════════════════════════════════════════════════════
 function getInputStr() {
-  // convert \0 and \n escape sequences
   return elInput.value
     .replace(/\\0/g, '\x00')
     .replace(/\\n/g, '\n')
     .replace(/\\t/g, '\t');
 }
 
+// ═══════════════════════════════════════════════════════════════
+//  BF lifecycle
+// ═══════════════════════════════════════════════════════════════
 function initBF() {
-  const prog = activeProgIdx >= 0 ? STDLIB[activeProgIdx] : null;
+  const prog = activeIdx >= 0 ? STDLIB[activeIdx] : null;
   const tape = prog ? prog.tape : 30;
-  bf = new BF(elCode.value, getInputStr(), tape);
+  bf = new BF(elTa.value, getInputStr(), tape);
   if (prog) bf._maxSteps = prog.maxSteps;
   setUIState('idle');
 }
 
 function setUIState(s) {
   uiState = s;
-  const labels = { idle: 'ready', running: 'running…', paused: 'paused', done: 'done' };
-  const classes = { idle: 'state-ready', running: 'state-running', paused: 'state-paused',
-                    done: 'state-done', error: 'state-error' };
+  const labels  = { idle:'ready', running:'running…', paused:'paused', done:'done' };
+  const classes = {
+    idle:'state-ready', running:'state-running',
+    paused:'state-paused', done:'state-done',
+    bp:'state-bp', error:'state-error',
+  };
+
   let stateKey = s;
-  if (bf && bf.error) stateKey = 'error';
-  elSState.textContent = bf && bf.error ? bf.error : (labels[s] || s);
-  elSState.className = classes[stateKey] || '';
+  let stateText = labels[s] || s;
+  if (bf && bf.error) { stateKey = 'error'; stateText = bf.error; }
+
+  elSState.textContent = stateText;
+  elSState.className   = classes[stateKey] || '';
 
   const isRunning = s === 'running';
   const canStep   = s === 'idle' || s === 'paused';
-  const canRun    = s !== 'done';
   const atEnd     = bf && bf.done;
 
-  elBtnRun.textContent  = isRunning ? '⏸ Pause' : '▶ Run';
-  elBtnRun.classList.toggle('running', isRunning);
-  elBtnRun.disabled     = atEnd;
-  elBtnStep.disabled    = !canStep || atEnd;
-  elCode.readOnly       = isRunning;
+  elRun.textContent = isRunning ? '⏸ Pause' : '▶ Run';
+  elRun.classList.toggle('running', isRunning);
+  elRun.disabled  = !!atEnd;
+  elStep.disabled = !canStep || !!atEnd;
+  elTa.readOnly   = isRunning;
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  Syntax highlighting
+//  Highlight layer (synced to textarea scroll)
 // ═══════════════════════════════════════════════════════════════
-function updateHighlight() {
-  const curPos = bf ? bf.currentSrcPos() : -1;
-  elHL.innerHTML = buildHighlight(elCode.value, curPos);
-  // sync scroll
-  elHL.scrollTop = elCode.scrollTop;
-  elHL.scrollLeft = elCode.scrollLeft;
+function syncHL() {
+  const pos = bf ? bf.currentSrcPos() : -1;
+  elHL.innerHTML = buildHighlight(elTa.value, pos);
+  elHL.scrollTop  = elTa.scrollTop;
+  elHL.scrollLeft = elTa.scrollLeft;
 }
 
-elCode.addEventListener('input', () => {
-  if (uiState === 'idle') {
-    initBF();
-    updateHighlight();
-    updateUI();
-  }
+elTa.addEventListener('scroll', () => {
+  elHL.scrollTop  = elTa.scrollTop;
+  elHL.scrollLeft = elTa.scrollLeft;
 });
-elCode.addEventListener('scroll', () => {
-  elHL.scrollTop = elCode.scrollTop;
-  elHL.scrollLeft = elCode.scrollLeft;
-});
-elCode.addEventListener('keydown', e => {
-  // deselect active program button if user edits
+
+elTa.addEventListener('input', () => {
   if (uiState === 'idle') {
+    activeIdx = -1;
     document.querySelectorAll('.prog-btn').forEach(b => b.classList.remove('active'));
-    activeProgIdx = -1;
+    initBF();
+    syncHL();
+    renderAll();
   }
 });
 
@@ -765,18 +856,15 @@ function renderTape() {
   if (!bf) return;
   const tape = bf.tape;
   const dp   = bf.dp;
-  const n    = tape.length;
-
-  // Determine visible range: show all, but scroll dp into view
-  let html = '';
-  for (let i = 0; i < n; i++) {
+  let html   = '';
+  for (let i = 0; i < tape.length; i++) {
     const v   = tape[i];
-    const isActive  = i === dp;
-    const nonzero   = v !== 0;
-    const chr = (v >= 32 && v <= 126) ? String.fromCharCode(v) : (v === 10 ? '↵' : '·');
+    const act = i === dp;
+    const nz  = v !== 0;
+    const chr = v >= 32 && v <= 126 ? String.fromCharCode(v) : (v === 10 ? '↵' : '·');
     let cls = 'tape-cell';
-    if (isActive) cls += ' active';
-    else if (nonzero) cls += ' nonzero';
+    if (act) cls += ' active';
+    else if (nz) cls += ' nonzero';
     html += `<div class="${cls}" id="tc${i}">
       <div class="c-idx">${i}</div>
       <div class="c-val">${v}</div>
@@ -785,18 +873,23 @@ function renderTape() {
   }
   elTape.innerHTML = html;
 
-  // Scroll active cell into view
-  const activeEl = document.getElementById(`tc${dp}`);
-  if (activeEl) activeEl.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'auto' });
+  // Scroll active cell into view within the tape container (no page jump)
+  const cell = document.getElementById(`tc${dp}`);
+  if (cell) {
+    const target = cell.offsetLeft - elTape.clientWidth / 2 + cell.offsetWidth / 2;
+    elTape.scrollLeft = Math.max(0, target);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  Status update
+//  Status & output
 // ═══════════════════════════════════════════════════════════════
-function updateUI() {
+function renderAll() {
   if (!bf) return;
-  const v = bf.tape[bf.dp];
-  const chr = (v >= 32 && v <= 126) ? ` '${String.fromCharCode(v)}'` : '';
+
+  // Status bar
+  const v    = bf.tape[bf.dp];
+  const chr  = v >= 32 && v <= 126 ? ` '${String.fromCharCode(v)}'` : '';
   elSStep.textContent  = bf.steps;
   elSPc.textContent    = bf.cp;
   elSDp.textContent    = bf.dp;
@@ -805,63 +898,75 @@ function updateUI() {
   elSInstr.textContent = instr;
   elSInstr.className   = INSTR_CLASS[instr] || '';
 
-  updateHighlight();
+  // Highlight + tape
+  syncHL();
   renderTape();
 
   // Output
-  const out = bf.getOutput();
-  elOutput.textContent = out || '';
-  elOutput.classList.toggle('has-error', !!bf.error);
-  if (bf.error) elOutput.textContent = '⚠ ' + bf.error;
+  if (bf.error) {
+    elOut.textContent = '⚠ ' + bf.error;
+    elOut.className = 'has-error';
+  } else {
+    const out = bf.getOutput();
+    if (out) {
+      elOut.textContent = out;
+      elOut.className = '';
+    } else {
+      elOut.textContent = '(no output yet)';
+      elOut.className = 'empty';
+    }
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════
 //  Animation loop
 // ═══════════════════════════════════════════════════════════════
 function stopAnimation() {
-  if (rafHandle) { cancelAnimationFrame(rafHandle); rafHandle = null; }
-  if (timeoutHandle) { clearTimeout(timeoutHandle); timeoutHandle = null; }
+  if (rafHandle)   { cancelAnimationFrame(rafHandle); rafHandle = null; }
+  if (timerHandle) { clearTimeout(timerHandle);       timerHandle = null; }
 }
 
 function scheduleNext(delay) {
-  if (delay > 0) {
-    timeoutHandle = setTimeout(tick, delay);
-  } else {
-    rafHandle = requestAnimationFrame(tick);
-  }
+  if (delay > 0) timerHandle = setTimeout(tick, delay);
+  else            rafHandle  = requestAnimationFrame(tick);
 }
 
 function tick() {
-  rafHandle = null; timeoutHandle = null;
+  rafHandle = null; timerHandle = null;
   if (uiState !== 'running' || !bf) return;
 
-  const cfg = speedConfig();
+  const cfg = speedCfg();
 
   if (cfg.steps === 0) {
-    // Instant mode: run everything
-    const max = bf._maxSteps || 100000;
+    // Instant mode
+    const max = bf._maxSteps || 200000;
     let n = 0;
     while (!bf.done && n++ < max) bf.step();
-    updateUI();
+    renderAll();
     setUIState(bf.done ? 'done' : 'paused');
     return;
   }
 
-  let n = 0;
-  let hitBreakpoint = false;
+  let n = 0, hitBP = false;
   while (!bf.done && n < cfg.steps) {
-    if (n > 0 && bf.atBreakpoint()) { hitBreakpoint = true; break; }
+    if (n > 0 && bf.atBreakpoint()) { hitBP = true; break; }
     bf.step();
     n++;
-    if (bf.atBreakpoint()) { hitBreakpoint = true; break; }
+    if (bf.atBreakpoint()) { hitBP = true; break; }
   }
 
-  updateUI();
+  renderAll();
 
-  if (bf.done || bf.error) {
-    setUIState('done');
-  } else if (hitBreakpoint) {
+  if (bf.error || bf.done) {
+    setUIState(bf.done && !bf.error ? 'done' : 'done');
+    if (bf.error) {
+      elSState.textContent = bf.error;
+      elSState.className   = 'state-error';
+    }
+  } else if (hitBP) {
     setUIState('paused');
+    elSState.textContent = '# breakpoint';
+    elSState.className   = 'state-bp';
   } else {
     scheduleNext(cfg.delay);
   }
@@ -870,7 +975,7 @@ function tick() {
 // ═══════════════════════════════════════════════════════════════
 //  Button handlers
 // ═══════════════════════════════════════════════════════════════
-elBtnRun.addEventListener('click', () => {
+elRun.addEventListener('click', () => {
   if (!bf) initBF();
 
   if (uiState === 'running') {
@@ -878,16 +983,14 @@ elBtnRun.addEventListener('click', () => {
     setUIState('paused');
     return;
   }
-
   if (uiState === 'done') return;
 
-  if (speedConfig().steps === 0) {
-    // Instant: run all at once without animation
+  if (speedCfg().steps === 0) {
     setUIState('running');
-    const max = bf._maxSteps || 100000;
+    const max = bf._maxSteps || 200000;
     let n = 0;
     while (!bf.done && n++ < max) bf.step();
-    updateUI();
+    renderAll();
     setUIState(bf.done ? 'done' : 'paused');
     return;
   }
@@ -896,30 +999,28 @@ elBtnRun.addEventListener('click', () => {
   scheduleNext(0);
 });
 
-elBtnStep.addEventListener('click', () => {
+elStep.addEventListener('click', () => {
   if (!bf) initBF();
   if (bf.done) return;
-
   stopAnimation();
   bf.step();
-  updateUI();
+  renderAll();
   setUIState(bf.done ? 'done' : 'paused');
 });
 
-elBtnReset.addEventListener('click', () => {
+elReset.addEventListener('click', () => {
   stopAnimation();
   initBF();
-  updateHighlight();
-  updateUI();
+  syncHL();
+  renderAll();
 });
 
 // ═══════════════════════════════════════════════════════════════
 //  Init
 // ═══════════════════════════════════════════════════════════════
 initBF();
-updateHighlight();
-updateUI();
-// Auto-load hello world
+syncHL();
+renderAll();
 loadProgram(0);
 </script>
 </body>
