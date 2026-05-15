@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Masheen — BF Playground</title>
+<style>
+/* ── reset ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+
+/* ── palette ────────────────────────────────────────────────── */
+:root {
+  --bg:        #0a0a0e;
+  --bg2:       #12121a;
+  --bg3:       #1a1a26;
+  --border:    #2a2a3e;
+  --text:      #c8c8d8;
+  --dim:       #3a3a52;
+  --amber:     #e8a800;
+  --amber-dim: #7a5800;
+  --green:     #33ff66;
+  --green-dim: #1a6633;
+  --red:       #ff4455;
+  --cyan:      #00d4ff;
+  --cyan2:     #66e0ff;
+  --yellow:    #ffd060;
+  --magenta:   #d066ff;
+  --orange:    #ff8c42;
+  --glow-g:    0 0 8px #33ff66aa;
+  --glow-a:    0 0 8px #e8a800aa;
+  --glow-c:    0 0 8px #00d4ffaa;
+  --radius:    6px;
+  --mono:      'Consolas','Courier New',monospace;
+}
+
+/* ── base ───────────────────────────────────────────────────── */
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  line-height: 1.5;
+  min-height: 100vh;
+  padding-bottom: 2rem;
+}
+
+/* ── header ─────────────────────────────────────────────────── */
+header {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: .7rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+}
+.logo {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: var(--amber);
+  text-shadow: var(--glow-a);
+  letter-spacing: .04em;
+}
+.logo span { color: var(--green); text-shadow: var(--glow-g); }
+.tagline { color: var(--dim); font-size: .8rem; }
+
+/* ── sections ───────────────────────────────────────────────── */
+.section {
+  margin: .6rem .6rem 0;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.section-label {
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  padding: .3rem .7rem;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--amber-dim);
+}
+
+/* ── program browser ────────────────────────────────────────── */
+.programs-scroll {
+  display: flex;
+  gap: .5rem;
+  padding: .5rem .6rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.prog-btn {
+  flex-shrink: 0;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: .8rem;
+  padding: .4rem .8rem;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, box-shadow .15s;
+  white-space: nowrap;
+}
+.prog-btn:hover, .prog-btn.active {
+  border-color: var(--amber);
+  color: var(--amber);
+  box-shadow: 0 0 6px var(--amber-dim);
+}
+.prog-btn .prog-name { display: block; font-weight: bold; }
+.prog-btn .prog-desc { display: block; color: var(--dim); font-size: .72rem; margin-top: .1rem; }
+.prog-btn.active .prog-desc { color: var(--amber-dim); }
+
+/* ── editor ─────────────────────────────────────────────────── */
+.editor-wrap {
+  position: relative;
+  width: 100%;
+}
+#code-highlight, #code-input {
+  font-family: var(--mono);
+  font-size: .85rem;
+  line-height: 1.6;
+  padding: .6rem .7rem;
+  width: 100%;
+  min-height: 7rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  tab-size: 2;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+#code-highlight {
+  position: absolute;
+  top: 0; left: 0;
+  pointer-events: none;
+  color: transparent;
+  z-index: 1;
+}
+#code-input {
+  position: relative;
+  z-index: 2;
+  color: transparent;
+  caret-color: var(--amber);
+  resize: vertical;
+  background: #0d0d16;
+  border-radius: 0;
+}
+#code-input:focus { outline: none; }
+.editor-wrap:focus-within { outline: 1px solid var(--amber-dim); }
+
+/* instruction colors */
+.bf-plus  { color: var(--green); }
+.bf-minus { color: var(--red); }
+.bf-right { color: var(--cyan); }
+.bf-left  { color: var(--cyan2); }
+.bf-open  { color: var(--yellow); }
+.bf-close { color: var(--yellow); }
+.bf-out   { color: var(--magenta); }
+.bf-in    { color: var(--orange); }
+.bf-dbg   { color: #6a9955; }
+.bf-cmt   { color: var(--dim); }
+.bf-cur   {
+  background: var(--amber);
+  color: var(--bg) !important;
+  border-radius: 2px;
+  box-shadow: 0 0 10px var(--amber);
+  animation: blink .7s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: .4; } }
+
+/* ── controls ───────────────────────────────────────────────── */
+.controls-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .6rem;
+  flex-wrap: wrap;
+}
+.btn {
+  font-family: var(--mono);
+  font-size: .85rem;
+  font-weight: bold;
+  padding: .45rem .9rem;
+  border-radius: var(--radius);
+  border: 1px solid;
+  cursor: pointer;
+  transition: box-shadow .12s, opacity .12s;
+  letter-spacing: .03em;
+}
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+.btn-run {
+  background: #0a2a0a;
+  border-color: var(--green);
+  color: var(--green);
+}
+.btn-run:not(:disabled):hover { box-shadow: var(--glow-g); }
+.btn-run.running {
+  background: #2a0a0a;
+  border-color: var(--red);
+  color: var(--red);
+}
+.btn-step {
+  background: var(--bg3);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.btn-step:not(:disabled):hover { box-shadow: var(--glow-c); }
+.btn-reset {
+  background: var(--bg3);
+  border-color: var(--dim);
+  color: var(--text);
+}
+.btn-reset:not(:disabled):hover { border-color: var(--text); }
+
+.speed-wrap {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-left: auto;
+  font-size: .78rem;
+  color: var(--dim);
+}
+input[type=range] {
+  accent-color: var(--amber);
+  width: 90px;
+  cursor: pointer;
+}
+
+/* ── status bar ─────────────────────────────────────────────── */
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .9rem;
+  padding: .35rem .7rem;
+  font-size: .78rem;
+  background: var(--bg3);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.stat { color: var(--dim); }
+.stat span { color: var(--text); }
+.stat-state { margin-left: auto; font-weight: bold; }
+.state-ready   { color: var(--dim); }
+.state-running { color: var(--green); text-shadow: var(--glow-g); }
+.state-paused  { color: var(--amber); text-shadow: var(--glow-a); }
+.state-done    { color: var(--cyan);  text-shadow: var(--glow-c); }
+.state-error   { color: var(--red); }
+
+/* ── tape ───────────────────────────────────────────────────── */
+.tape-scroll {
+  display: flex;
+  gap: 3px;
+  padding: .55rem .6rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  align-items: stretch;
+}
+.tape-cell {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 40px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .25rem .15rem;
+  background: var(--bg3);
+  transition: border-color .1s, box-shadow .1s;
+}
+.tape-cell.active {
+  border-color: var(--amber);
+  box-shadow: 0 0 8px var(--amber-dim);
+  background: #1a1500;
+}
+.tape-cell.nonzero { border-color: var(--green-dim); }
+.tape-cell .c-idx  { font-size: .6rem; color: var(--dim); }
+.tape-cell .c-val  { font-size: .9rem; font-weight: bold; color: var(--text); }
+.tape-cell.active .c-val { color: var(--amber); text-shadow: var(--glow-a); }
+.tape-cell.nonzero:not(.active) .c-val { color: var(--green); }
+.tape-cell .c-chr  { font-size: .65rem; color: var(--dim); height: .9rem; }
+.tape-cell.active .c-chr  { color: var(--amber-dim); }
+.tape-cell.nonzero:not(.active) .c-chr { color: var(--green-dim); }
+
+/* ── input / output ─────────────────────────────────────────── */
+.io-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+@media (max-width: 500px) {
+  .io-grid { grid-template-columns: 1fr; }
+}
+.io-pane { padding: .5rem .7rem; }
+.io-pane + .io-pane { border-left: 1px solid var(--border); }
+@media (max-width: 500px) {
+  .io-pane + .io-pane { border-left: none; border-top: 1px solid var(--border); }
+}
+.io-label {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--dim);
+  margin-bottom: .3rem;
+}
+#bf-input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: .85rem;
+  padding: .35rem .5rem;
+  outline: none;
+}
+#bf-input:focus { border-color: var(--amber-dim); }
+
+#output {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .35rem .5rem;
+  min-height: 2.5rem;
+  max-height: 8rem;
+  overflow-y: auto;
+  font-size: .85rem;
+  color: var(--green);
+  text-shadow: 0 0 4px #33ff6644;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+#output.has-error { color: var(--red); }
+
+/* ── legend ─────────────────────────────────────────────────── */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .7rem;
+  padding: .45rem .7rem;
+  font-size: .75rem;
+}
+.leg { color: var(--dim); }
+.leg b { font-weight: normal; }
+
+/* ── footer ─────────────────────────────────────────────────── */
+footer {
+  text-align: center;
+  color: var(--dim);
+  font-size: .72rem;
+  margin-top: 1rem;
+  padding: 0 1rem;
+}
+footer a { color: var(--amber-dim); text-decoration: none; }
+footer a:hover { color: var(--amber); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Masheen <span>BF</span></div>
+    <div class="tagline">Brainfuck playground</div>
+  </div>
+</header>
+
+<!-- Program Browser -->
+<div class="section">
+  <div class="section-label">stdlib programs</div>
+  <div class="programs-scroll" id="prog-list"></div>
+</div>
+
+<!-- Editor -->
+<div class="section">
+  <div class="section-label">code editor &nbsp;<span style="color:var(--dim);font-size:.7rem">( comments are fine — non-BF chars ignored )</span></div>
+  <div class="editor-wrap">
+    <div id="code-highlight" aria-hidden="true"></div>
+    <textarea id="code-input" spellcheck="false" autocorrect="off" autocapitalize="off"
+      placeholder="Enter BF code here...  ( + - > < [ ] . , # )"></textarea>
+  </div>
+  <div class="legend">
+    <span class="leg"><b class="bf-plus">+</b> inc</span>
+    <span class="leg"><b class="bf-minus">-</b> dec</span>
+    <span class="leg"><b class="bf-right">&gt;</b> right</span>
+    <span class="leg"><b class="bf-left">&lt;</b> left</span>
+    <span class="leg"><b class="bf-open">[</b><b class="bf-close">]</b> loop</span>
+    <span class="leg"><b class="bf-out">.</b> output</span>
+    <span class="leg"><b class="bf-in">,</b> input</span>
+    <span class="leg"><b class="bf-dbg">#</b> breakpoint</span>
+  </div>
+</div>
+
+<!-- Controls -->
+<div class="section">
+  <div class="controls-row">
+    <button class="btn btn-run" id="btn-run">▶ Run</button>
+    <button class="btn btn-step" id="btn-step">→ Step</button>
+    <button class="btn btn-reset" id="btn-reset">↺ Reset</button>
+    <label class="speed-wrap">
+      <span>Slow</span>
+      <input type="range" id="speed" min="1" max="7" value="4">
+      <span>Fast</span>
+    </label>
+  </div>
+  <div class="status-bar">
+    <span class="stat">step <span id="s-step">0</span></span>
+    <span class="stat">PC <span id="s-pc">0</span></span>
+    <span class="stat">cell[<span id="s-dp">0</span>] = <span id="s-val">0</span></span>
+    <span class="stat">instr <span id="s-instr">—</span></span>
+    <span class="stat stat-state"><span id="s-state" class="state-ready">ready</span></span>
+  </div>
+</div>
+
+<!-- Tape -->
+<div class="section">
+  <div class="section-label">tape</div>
+  <div class="tape-scroll" id="tape-view"></div>
+</div>
+
+<!-- Input / Output -->
+<div class="section">
+  <div class="io-grid">
+    <div class="io-pane">
+      <div class="io-label">input (fed to <span class="bf-in">,</span>)</div>
+      <input type="text" id="bf-input" placeholder="text → bytes" autocomplete="off">
+    </div>
+    <div class="io-pane">
+      <div class="io-label">output</div>
+      <pre id="output"></pre>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <a href="https://github.com/micha2718l/Masheen" target="_blank">micha2718l/Masheen</a>
+  &nbsp;·&nbsp; powered by Masheen
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  BF Interpreter
+// ═══════════════════════════════════════════════════════════════
+const VALID_BF = new Set('+-><[].,#');
+
+class BF {
+  constructor(src, inputStr, tapeSize) {
+    this.src = src;
+    this.tapeSize = tapeSize || 30;
+    this.code = [];
+    this.srcMap = [];   // srcMap[i] = index in src of code[i]
+    for (let i = 0; i < src.length; i++) {
+      if (VALID_BF.has(src[i])) {
+        this.srcMap.push(i);
+        this.code.push(src[i]);
+      }
+    }
+    this._rawInput = inputStr || '';
+    this.reset();
+  }
+
+  reset() {
+    this.tape = new Array(this.tapeSize).fill(0);
+    this.dp = 0;
+    this.cp = 0;
+    this.jumps = [];
+    this.output = [];
+    this.inputPtr = 0;
+    this.input = [...this._rawInput].map(c => c.charCodeAt(0));
+    this.done = false;
+    this.error = null;
+    this.steps = 0;
+  }
+
+  step() {
+    if (this.done) return false;
+    if (this.cp >= this.code.length) { this.done = true; return false; }
+
+    const cmd = this.code[this.cp];
+    switch (cmd) {
+      case '+': this.tape[this.dp] = (this.tape[this.dp] + 1) & 0xff; break;
+      case '-': this.tape[this.dp] = (this.tape[this.dp] + 255) & 0xff; break;
+      case '>': this.dp = (this.dp + 1) % this.tapeSize; break;
+      case '<': this.dp = (this.dp + this.tapeSize - 1) % this.tapeSize; break;
+      case '[':
+        if (this.tape[this.dp] === 0) {
+          let depth = 1;
+          while (depth > 0 && ++this.cp < this.code.length) {
+            if (this.code[this.cp] === '[') depth++;
+            else if (this.code[this.cp] === ']') depth--;
+          }
+          if (depth !== 0) { this.error = "Unmatched '['"; this.done = true; return false; }
+        } else {
+          this.jumps.push(this.cp);
+        }
+        break;
+      case ']':
+        if (this.jumps.length === 0) { this.error = "Unmatched ']'"; this.done = true; return false; }
+        if (this.tape[this.dp] !== 0) {
+          this.cp = this.jumps[this.jumps.length - 1];
+        } else {
+          this.jumps.pop();
+        }
+        break;
+      case '.': this.output.push(this.tape[this.dp]); break;
+      case ',':
+        this.tape[this.dp] = this.inputPtr < this.input.length
+          ? this.input[this.inputPtr++] & 0xff : 0;
+        break;
+      case '#': break; // breakpoint — pause on next tick handled in UI
+    }
+
+    this.cp++;
+    this.steps++;
+    if (this.cp >= this.code.length) this.done = true;
+    return !this.done;
+  }
+
+  // Returns true if the NEXT instruction (before stepping) is a #
+  atBreakpoint() {
+    return !this.done && this.cp < this.code.length && this.code[this.cp] === '#';
+  }
+
+  getOutput() {
+    return this.output.map(b => {
+      if (b === 10) return '\n';
+      if (b === 13) return '';
+      if (b >= 32 && b <= 126) return String.fromCharCode(b);
+      return `[0x${b.toString(16).padStart(2,'0')}]`;
+    }).join('');
+  }
+
+  currentSrcPos() {
+    return this.done ? -1 : (this.srcMap[this.cp] ?? -1);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  Stdlib programs
+// ═══════════════════════════════════════════════════════════════
+const STDLIB = [
+  {
+    name: 'hello',
+    desc: 'Hello, World!',
+    code: '++++++++[>++++[>++>+++>+++>+<<<<-]>+>+>->>+[<]<-]>>.>---.+++++++..+++.>>.<-.<.+++.------.--------.>>+.>++.',
+    input: '',
+    tape: 30,
+    maxSteps: 5000,
+  },
+  {
+    name: 'echo',
+    desc: 'Echo input until \\0',
+    code: ',[.,]',
+    input: 'Masheen!\x00',
+    tape: 10,
+    maxSteps: 1000,
+  },
+  {
+    name: 'count',
+    desc: 'Print ten asterisks',
+    code: '++++++[>+++++++<-]>>++++++++++[<.>-]',
+    input: '',
+    tape: 10,
+    maxSteps: 500,
+  },
+  {
+    name: 'alphabet',
+    desc: 'Print A–Z',
+    code: '+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++>++++++++++++++++++++++++++[<.+>-]',
+    input: '',
+    tape: 10,
+    maxSteps: 500,
+  },
+  {
+    name: 'fibonacci',
+    desc: 'Fibonacci bytes (1,1,2,3…21)',
+    code: '++++++++>+>+<<[>.[->>+>+<<<]>>>[-]<<<>[-<+>>+<]>[-<+>]<<<-]',
+    input: '',
+    tape: 10,
+    maxSteps: 5000,
+  },
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  Syntax highlighter
+// ═══════════════════════════════════════════════════════════════
+const INSTR_CLASS = {
+  '+': 'bf-plus', '-': 'bf-minus',
+  '>': 'bf-right', '<': 'bf-left',
+  '[': 'bf-open',  ']': 'bf-close',
+  '.': 'bf-out',   ',': 'bf-in',
+  '#': 'bf-dbg',
+};
+
+function escHtml(c) {
+  if (c === '&') return '&amp;';
+  if (c === '<') return '&lt;';
+  if (c === '>') return '&gt;';
+  return c;
+}
+
+function buildHighlight(src, curSrcPos) {
+  let html = '';
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    const e = escHtml(c);
+    if (c === '\n') { html += '\n'; continue; }
+    if (i === curSrcPos) {
+      html += `<mark class="bf-cur">${e}</mark>`;
+    } else if (INSTR_CLASS[c]) {
+      html += `<span class="${INSTR_CLASS[c]}">${e}</span>`;
+    } else {
+      html += `<span class="bf-cmt">${e}</span>`;
+    }
+  }
+  return html;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  UI state
+// ═══════════════════════════════════════════════════════════════
+let bf = null;
+let activeProgIdx = -1;
+let uiState = 'idle'; // idle | running | paused | done
+let rafHandle = null;
+let timeoutHandle = null;
+
+const SPEED_TABLE = [
+  { steps: 1,    delay: 500 },  // 1 — very slow
+  { steps: 1,    delay: 100 },  // 2
+  { steps: 1,    delay: 16  },  // 3 — ~1/frame
+  { steps: 10,   delay: 16  },  // 4
+  { steps: 100,  delay: 16  },  // 5
+  { steps: 1000, delay: 16  },  // 6
+  { steps: 0,    delay: 0   },  // 7 — instant (run all)
+];
+
+function speedConfig() {
+  const v = parseInt(document.getElementById('speed').value, 10);
+  return SPEED_TABLE[v - 1] || SPEED_TABLE[3];
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  DOM refs
+// ═══════════════════════════════════════════════════════════════
+const elCode     = document.getElementById('code-input');
+const elHL       = document.getElementById('code-highlight');
+const elTape     = document.getElementById('tape-view');
+const elOutput   = document.getElementById('output');
+const elInput    = document.getElementById('bf-input');
+const elBtnRun   = document.getElementById('btn-run');
+const elBtnStep  = document.getElementById('btn-step');
+const elBtnReset = document.getElementById('btn-reset');
+const elSStep    = document.getElementById('s-step');
+const elSPc      = document.getElementById('s-pc');
+const elSDp      = document.getElementById('s-dp');
+const elSVal     = document.getElementById('s-val');
+const elSInstr   = document.getElementById('s-instr');
+const elSState   = document.getElementById('s-state');
+const elProgs    = document.getElementById('prog-list');
+
+// ═══════════════════════════════════════════════════════════════
+//  Build program browser
+// ═══════════════════════════════════════════════════════════════
+STDLIB.forEach((p, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'prog-btn';
+  btn.innerHTML = `<span class="prog-name">${p.name}</span><span class="prog-desc">${p.desc}</span>`;
+  btn.addEventListener('click', () => loadProgram(i));
+  elProgs.appendChild(btn);
+});
+
+function loadProgram(idx) {
+  stopAnimation();
+  const p = STDLIB[idx];
+  elCode.value = p.code;
+  elInput.value = p.input.replace(/\x00/g, '\\0');
+  activeProgIdx = idx;
+  document.querySelectorAll('.prog-btn').forEach((b, i) =>
+    b.classList.toggle('active', i === idx));
+  initBF();
+  updateHighlight();
+  updateUI();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  BF lifecycle
+// ═══════════════════════════════════════════════════════════════
+function getInputStr() {
+  // convert \0 and \n escape sequences
+  return elInput.value
+    .replace(/\\0/g, '\x00')
+    .replace(/\\n/g, '\n')
+    .replace(/\\t/g, '\t');
+}
+
+function initBF() {
+  const prog = activeProgIdx >= 0 ? STDLIB[activeProgIdx] : null;
+  const tape = prog ? prog.tape : 30;
+  bf = new BF(elCode.value, getInputStr(), tape);
+  if (prog) bf._maxSteps = prog.maxSteps;
+  setUIState('idle');
+}
+
+function setUIState(s) {
+  uiState = s;
+  const labels = { idle: 'ready', running: 'running…', paused: 'paused', done: 'done' };
+  const classes = { idle: 'state-ready', running: 'state-running', paused: 'state-paused',
+                    done: 'state-done', error: 'state-error' };
+  let stateKey = s;
+  if (bf && bf.error) stateKey = 'error';
+  elSState.textContent = bf && bf.error ? bf.error : (labels[s] || s);
+  elSState.className = classes[stateKey] || '';
+
+  const isRunning = s === 'running';
+  const canStep   = s === 'idle' || s === 'paused';
+  const canRun    = s !== 'done';
+  const atEnd     = bf && bf.done;
+
+  elBtnRun.textContent  = isRunning ? '⏸ Pause' : '▶ Run';
+  elBtnRun.classList.toggle('running', isRunning);
+  elBtnRun.disabled     = atEnd;
+  elBtnStep.disabled    = !canStep || atEnd;
+  elCode.readOnly       = isRunning;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  Syntax highlighting
+// ═══════════════════════════════════════════════════════════════
+function updateHighlight() {
+  const curPos = bf ? bf.currentSrcPos() : -1;
+  elHL.innerHTML = buildHighlight(elCode.value, curPos);
+  // sync scroll
+  elHL.scrollTop = elCode.scrollTop;
+  elHL.scrollLeft = elCode.scrollLeft;
+}
+
+elCode.addEventListener('input', () => {
+  if (uiState === 'idle') {
+    initBF();
+    updateHighlight();
+    updateUI();
+  }
+});
+elCode.addEventListener('scroll', () => {
+  elHL.scrollTop = elCode.scrollTop;
+  elHL.scrollLeft = elCode.scrollLeft;
+});
+elCode.addEventListener('keydown', e => {
+  // deselect active program button if user edits
+  if (uiState === 'idle') {
+    document.querySelectorAll('.prog-btn').forEach(b => b.classList.remove('active'));
+    activeProgIdx = -1;
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+//  Tape renderer
+// ═══════════════════════════════════════════════════════════════
+function renderTape() {
+  if (!bf) return;
+  const tape = bf.tape;
+  const dp   = bf.dp;
+  const n    = tape.length;
+
+  // Determine visible range: show all, but scroll dp into view
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    const v   = tape[i];
+    const isActive  = i === dp;
+    const nonzero   = v !== 0;
+    const chr = (v >= 32 && v <= 126) ? String.fromCharCode(v) : (v === 10 ? '↵' : '·');
+    let cls = 'tape-cell';
+    if (isActive) cls += ' active';
+    else if (nonzero) cls += ' nonzero';
+    html += `<div class="${cls}" id="tc${i}">
+      <div class="c-idx">${i}</div>
+      <div class="c-val">${v}</div>
+      <div class="c-chr">${chr}</div>
+    </div>`;
+  }
+  elTape.innerHTML = html;
+
+  // Scroll active cell into view
+  const activeEl = document.getElementById(`tc${dp}`);
+  if (activeEl) activeEl.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'auto' });
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  Status update
+// ═══════════════════════════════════════════════════════════════
+function updateUI() {
+  if (!bf) return;
+  const v = bf.tape[bf.dp];
+  const chr = (v >= 32 && v <= 126) ? ` '${String.fromCharCode(v)}'` : '';
+  elSStep.textContent  = bf.steps;
+  elSPc.textContent    = bf.cp;
+  elSDp.textContent    = bf.dp;
+  elSVal.textContent   = `${v}${chr}`;
+  const instr = (!bf.done && bf.cp < bf.code.length) ? bf.code[bf.cp] : '—';
+  elSInstr.textContent = instr;
+  elSInstr.className   = INSTR_CLASS[instr] || '';
+
+  updateHighlight();
+  renderTape();
+
+  // Output
+  const out = bf.getOutput();
+  elOutput.textContent = out || '';
+  elOutput.classList.toggle('has-error', !!bf.error);
+  if (bf.error) elOutput.textContent = '⚠ ' + bf.error;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  Animation loop
+// ═══════════════════════════════════════════════════════════════
+function stopAnimation() {
+  if (rafHandle) { cancelAnimationFrame(rafHandle); rafHandle = null; }
+  if (timeoutHandle) { clearTimeout(timeoutHandle); timeoutHandle = null; }
+}
+
+function scheduleNext(delay) {
+  if (delay > 0) {
+    timeoutHandle = setTimeout(tick, delay);
+  } else {
+    rafHandle = requestAnimationFrame(tick);
+  }
+}
+
+function tick() {
+  rafHandle = null; timeoutHandle = null;
+  if (uiState !== 'running' || !bf) return;
+
+  const cfg = speedConfig();
+
+  if (cfg.steps === 0) {
+    // Instant mode: run everything
+    const max = bf._maxSteps || 100000;
+    let n = 0;
+    while (!bf.done && n++ < max) bf.step();
+    updateUI();
+    setUIState(bf.done ? 'done' : 'paused');
+    return;
+  }
+
+  let n = 0;
+  let hitBreakpoint = false;
+  while (!bf.done && n < cfg.steps) {
+    if (n > 0 && bf.atBreakpoint()) { hitBreakpoint = true; break; }
+    bf.step();
+    n++;
+    if (bf.atBreakpoint()) { hitBreakpoint = true; break; }
+  }
+
+  updateUI();
+
+  if (bf.done || bf.error) {
+    setUIState('done');
+  } else if (hitBreakpoint) {
+    setUIState('paused');
+  } else {
+    scheduleNext(cfg.delay);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  Button handlers
+// ═══════════════════════════════════════════════════════════════
+elBtnRun.addEventListener('click', () => {
+  if (!bf) initBF();
+
+  if (uiState === 'running') {
+    stopAnimation();
+    setUIState('paused');
+    return;
+  }
+
+  if (uiState === 'done') return;
+
+  if (speedConfig().steps === 0) {
+    // Instant: run all at once without animation
+    setUIState('running');
+    const max = bf._maxSteps || 100000;
+    let n = 0;
+    while (!bf.done && n++ < max) bf.step();
+    updateUI();
+    setUIState(bf.done ? 'done' : 'paused');
+    return;
+  }
+
+  setUIState('running');
+  scheduleNext(0);
+});
+
+elBtnStep.addEventListener('click', () => {
+  if (!bf) initBF();
+  if (bf.done) return;
+
+  stopAnimation();
+  bf.step();
+  updateUI();
+  setUIState(bf.done ? 'done' : 'paused');
+});
+
+elBtnReset.addEventListener('click', () => {
+  stopAnimation();
+  initBF();
+  updateHighlight();
+  updateUI();
+});
+
+// ═══════════════════════════════════════════════════════════════
+//  Init
+// ═══════════════════════════════════════════════════════════════
+initBF();
+updateHighlight();
+updateUI();
+// Auto-load hello world
+loadProgram(0);
+</script>
+</body>
+</html>
